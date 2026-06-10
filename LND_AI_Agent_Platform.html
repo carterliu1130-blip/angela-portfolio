@@ -1,0 +1,3063 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LND × HKTP · AI Agent 出海平台</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --mint: #7ED9B8;
+    --mint-light: #E8F8F1;
+    --mint-bg: #F0FFF8;
+    --mint-deep: #5BC9A1;
+    --mint-glow: rgba(126, 217, 184, 0.4);
+    --ink: #0A0A0A;
+    --ink-soft: #1A1A1A;
+    --gray-1: #6B7280;
+    --gray-2: #9CA3AF;
+    --gray-3: #E5E7EB;
+    --gray-bg: #F9FAFB;
+    --white: #FFFFFF;
+    --accent-purple: #B5B5FF;
+    --accent-pink: #FFB5D9;
+    --accent-yellow: #FFE07A;
+    --accent-blue: #A8D5FF;
+    --gradient-hero: linear-gradient(135deg, #E0FAEC 0%, #F0FFF8 40%, #E8F4FF 100%);
+    --gradient-mint: linear-gradient(135deg, #7ED9B8 0%, #5BC9A1 100%);
+    --shadow-card: 0 4px 30px rgba(0, 0, 0, 0.06);
+    --shadow-elevated: 0 20px 60px rgba(0, 0, 0, 0.08);
+    --font-cn: 'Noto Sans SC', sans-serif;
+    --font-en: 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-cn);
+    background: var(--white);
+    color: var(--ink);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ============ 顶部导航 ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 16px 48px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+
+  .nav-logo-mark {
+    width: 32px; height: 32px;
+    background: var(--gradient-mint);
+    border-radius: 8px;
+    display: grid; place-items: center;
+    font-family: var(--font-en);
+    color: white; font-weight: 800;
+    font-size: 14px;
+  }
+
+  .nav-links {
+    display: flex; gap: 36px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .nav-links a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--mint-deep); }
+
+  .nav-cta {
+    padding: 8px 20px;
+    background: var(--ink);
+    color: white;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .nav-cta:hover { background: var(--mint-deep); }
+
+  /* ============ Hero ============ */
+  .hero {
+    min-height: 100vh;
+    padding: 140px 48px 80px;
+    background: var(--gradient-hero);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(126, 217, 184, 0.3), transparent 70%);
+    border-radius: 50%;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -150px; left: 10%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(168, 213, 255, 0.3), transparent 70%);
+    border-radius: 50%;
+  }
+
+  .hero-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: white;
+    border: 1px solid var(--gray-3);
+    border-radius: 100px;
+    font-size: 12px;
+    font-family: var(--font-en);
+    font-weight: 600;
+    color: var(--mint-deep);
+    margin-bottom: 32px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--mint-deep);
+    box-shadow: 0 0 8px var(--mint-deep);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .hero h1 {
+    font-size: 88px;
+    line-height: 1.0;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    margin-bottom: 24px;
+    max-width: 1000px;
+  }
+
+  .hero h1 .highlight {
+    background: linear-gradient(135deg, var(--mint-deep), #4FB893);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 22px;
+    color: var(--gray-1);
+    max-width: 700px;
+    margin-bottom: 48px;
+    line-height: 1.5;
+    font-weight: 400;
+  }
+
+  .hero-ctas {
+    display: flex; gap: 16px;
+    margin-bottom: 80px;
+  }
+
+  .btn-primary {
+    padding: 16px 32px;
+    background: var(--ink);
+    color: white;
+    border-radius: 100px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-primary:hover {
+    background: var(--mint-deep);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(91, 201, 161, 0.3);
+  }
+
+  .btn-secondary {
+    padding: 16px 32px;
+    background: white;
+    color: var(--ink);
+    border-radius: 100px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    border: 1px solid var(--gray-3);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--ink);
+  }
+
+  /* Hero 产品截图 */
+  .hero-screenshot {
+    margin-top: 40px;
+    background: white;
+    border-radius: 24px;
+    padding: 16px;
+    box-shadow: var(--shadow-elevated);
+    max-width: 1200px;
+    position: relative;
+  }
+
+  .hero-screenshot::before {
+    content: '';
+    position: absolute;
+    top: -40px; left: -40px; right: -40px; bottom: -40px;
+    background: radial-gradient(ellipse at center, rgba(126, 217, 184, 0.2), transparent 60%);
+    z-index: -1;
+    border-radius: 40px;
+  }
+
+  .browser-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+  }
+
+  .browser-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .browser-dot.red { background: #FF5F57; }
+  .browser-dot.yellow { background: #FEBC2E; }
+  .browser-dot.green { background: #28C840; }
+
+  .browser-url {
+    flex: 1;
+    margin-left: 16px;
+    padding: 6px 14px;
+    background: var(--gray-bg);
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--gray-1);
+  }
+
+  .product-shot {
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--gray-bg);
+    aspect-ratio: 16 / 9;
+    display: grid;
+    grid-template-columns: 220px 1fr 300px;
+    font-size: 12px;
+  }
+
+  .shot-sidebar {
+    background: white;
+    padding: 20px 16px;
+    border-right: 1px solid var(--gray-3);
+  }
+
+  .shot-sidebar-title {
+    font-family: var(--font-en);
+    font-size: 10px;
+    color: var(--gray-2);
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  .shot-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: var(--gray-1);
+  }
+
+  .shot-nav-item.active {
+    background: var(--mint-light);
+    color: var(--mint-deep);
+    font-weight: 600;
+  }
+
+  .shot-nav-icon {
+    width: 16px; height: 16px;
+    border-radius: 4px;
+    background: var(--gray-3);
+  }
+
+  .shot-nav-item.active .shot-nav-icon {
+    background: var(--mint);
+  }
+
+  .shot-main {
+    padding: 24px;
+    overflow: hidden;
+  }
+
+  .shot-main-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .shot-main-sub {
+    font-size: 11px;
+    color: var(--gray-1);
+    margin-bottom: 20px;
+  }
+
+  .shot-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .shot-card {
+    background: white;
+    border: 1px solid var(--gray-3);
+    border-radius: 10px;
+    padding: 12px;
+  }
+
+  .shot-card-grade {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .shot-card-grade.a {
+    background: var(--accent-yellow);
+    color: var(--ink);
+  }
+
+  .shot-card-grade.b {
+    background: var(--accent-blue);
+    color: var(--ink);
+  }
+
+  .shot-card-title {
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .shot-card-meta {
+    font-size: 10px;
+    color: var(--gray-2);
+  }
+
+  .shot-right {
+    background: white;
+    padding: 20px;
+    border-left: 1px solid var(--gray-3);
+  }
+
+  .shot-right-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .shot-signal {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background: var(--mint-light);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    font-size: 10px;
+  }
+
+  .shot-signal::before {
+    content: '✓';
+    color: var(--mint-deep);
+    font-weight: 700;
+  }
+
+  /* ============ 信任数据条 ============ */
+  .stats-bar {
+    padding: 60px 48px;
+    background: white;
+    border-bottom: 1px solid var(--gray-3);
+  }
+
+  .stats-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 48px;
+  }
+
+  .stat-block {
+    text-align: left;
+  }
+
+  .stat-number {
+    font-family: var(--font-en);
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--ink), var(--mint-deep));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .stat-desc {
+    font-size: 14px;
+    color: var(--gray-1);
+    font-weight: 500;
+  }
+
+  /* ============ 引擎区块通用 ============ */
+  .engine-section {
+    padding: 120px 48px;
+    position: relative;
+  }
+
+  .engine-container {
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .section-tag {
+    display: inline-block;
+    padding: 6px 16px;
+    background: var(--mint-light);
+    color: var(--mint-deep);
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+
+  .engine-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .engine-grid.reverse {
+    grid-template-columns: 1.4fr 1fr;
+  }
+
+  .engine-text h2 {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+  }
+
+  .engine-text p {
+    font-size: 17px;
+    color: var(--gray-1);
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .engine-features {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .engine-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+  }
+
+  .feature-icon {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    background: var(--mint-light);
+    color: var(--mint-deep);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .feature-text strong {
+    display: block;
+    margin-bottom: 2px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .feature-text span {
+    color: var(--gray-1);
+    font-size: 13px;
+  }
+
+  /* === 引擎产品截图（不同引擎不同设计） === */
+  .engine-mockup {
+    background: white;
+    border-radius: 20px;
+    box-shadow: var(--shadow-elevated);
+    padding: 20px;
+    position: relative;
+  }
+
+  .engine-mockup::before {
+    content: '';
+    position: absolute;
+    inset: -30px;
+    background: radial-gradient(ellipse at center, var(--mint-glow), transparent 70%);
+    z-index: -1;
+    border-radius: 30px;
+  }
+
+  /* === 引擎①：品牌曝光 截图 === */
+  .mockup-brand {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 12px;
+    background: var(--gray-bg);
+    border-radius: 12px;
+    padding: 12px;
+    min-height: 380px;
+  }
+
+  .mockup-topics {
+    background: white;
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  .mockup-section-title {
+    font-size: 10px;
+    color: var(--gray-2);
+    font-family: var(--font-en);
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  .mockup-topic {
+    padding: 10px;
+    background: var(--gray-bg);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    font-size: 11px;
+  }
+
+  .mockup-topic.active {
+    background: var(--mint-light);
+    border: 1px solid var(--mint);
+  }
+
+  .mockup-topic-tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--mint-deep);
+    margin-bottom: 4px;
+  }
+
+  .mockup-topic-title {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .mockup-content {
+    background: white;
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .mockup-content-meta {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .mockup-pill {
+    padding: 3px 8px;
+    border-radius: 100px;
+    font-size: 9px;
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  .mockup-pill.mint { background: var(--mint-light); color: var(--mint-deep); }
+  .mockup-pill.purple { background: #F0E8FF; color: #7C3AED; }
+  .mockup-pill.yellow { background: var(--accent-yellow); color: var(--ink); }
+
+  .mockup-content-title {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+
+  .mockup-content-body {
+    font-size: 10px;
+    color: var(--gray-1);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .mockup-content-body strong {
+    color: var(--ink);
+  }
+
+  .mockup-stats {
+    display: flex;
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--gray-3);
+  }
+
+  .mockup-stat {
+    flex: 1;
+  }
+
+  .mockup-stat-num {
+    font-family: var(--font-en);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--mint-deep);
+  }
+
+  .mockup-stat-label {
+    font-size: 8px;
+    color: var(--gray-2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* === 引擎②：精准拓客 截图 === */
+  .mockup-leads {
+    background: var(--gray-bg);
+    border-radius: 12px;
+    padding: 12px;
+    min-height: 380px;
+  }
+
+  .mockup-pipelines {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .mockup-pipeline {
+    background: white;
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+    font-size: 9px;
+  }
+
+  .mockup-pipeline-num {
+    font-family: var(--font-en);
+    font-weight: 700;
+    color: var(--mint-deep);
+    margin-bottom: 2px;
+  }
+
+  .mockup-pipeline-name {
+    font-size: 9px;
+    font-weight: 600;
+  }
+
+  .mockup-leads-list {
+    background: white;
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  .mockup-lead {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--gray-3);
+    font-size: 11px;
+  }
+
+  .mockup-lead:last-child { border-bottom: none; }
+
+  .mockup-lead-grade {
+    width: 22px; height: 22px;
+    border-radius: 5px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  .mockup-lead-grade.a { background: var(--accent-yellow); color: var(--ink); }
+  .mockup-lead-grade.b { background: var(--accent-blue); color: var(--ink); }
+
+  .mockup-lead-info {
+    flex: 1;
+  }
+
+  .mockup-lead-title {
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .mockup-lead-meta {
+    font-size: 9px;
+    color: var(--gray-2);
+  }
+
+  .mockup-lead-score {
+    font-family: var(--font-en);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--mint-deep);
+  }
+
+  /* === 引擎③：转化加速 截图 === */
+  .mockup-conv {
+    background: var(--gray-bg);
+    border-radius: 12px;
+    padding: 16px;
+    min-height: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mockup-flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .mockup-flow-node {
+    background: white;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    font-size: 9px;
+  }
+
+  .mockup-flow-node.active {
+    background: var(--mint-light);
+    border: 1px solid var(--mint);
+  }
+
+  .mockup-flow-node-title {
+    font-weight: 600;
+    margin-bottom: 2px;
+    font-size: 10px;
+  }
+
+  .mockup-flow-arrow {
+    color: var(--mint-deep);
+    font-weight: 700;
+  }
+
+  .mockup-quote-card {
+    background: white;
+    border-radius: 8px;
+    padding: 14px;
+    border: 1px solid var(--mint);
+    flex: 1;
+  }
+
+  .mockup-quote-title {
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .mockup-quote-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 10px;
+    border-bottom: 1px dashed var(--gray-3);
+  }
+
+  .mockup-quote-row:last-child { border-bottom: none; }
+
+  .mockup-quote-label {
+    color: var(--gray-1);
+  }
+
+  .mockup-quote-value {
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  .mockup-quote-footer {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--gray-3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+  }
+
+  .mockup-quote-time {
+    color: var(--mint-deep);
+    font-weight: 700;
+    font-family: var(--font-mono);
+  }
+
+  /* === 引擎④：本地化 截图 === */
+  .mockup-local {
+    background: var(--gray-bg);
+    border-radius: 12px;
+    padding: 16px;
+    min-height: 380px;
+  }
+
+  .mockup-countries {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .mockup-country {
+    background: white;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    font-size: 10px;
+  }
+
+  .mockup-country-flag {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+
+  .mockup-country-name {
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .mockup-country-status {
+    font-size: 8px;
+    color: var(--mint-deep);
+    font-family: var(--font-mono);
+  }
+
+  .mockup-agents {
+    background: white;
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  .mockup-agent {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--gray-3);
+    font-size: 11px;
+  }
+
+  .mockup-agent:last-child { border-bottom: none; }
+
+  .mockup-agent-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--gradient-mint);
+    display: grid;
+    place-items: center;
+    color: white;
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .mockup-agent-info {
+    flex: 1;
+  }
+
+  .mockup-agent-name {
+    font-weight: 600;
+    font-size: 11px;
+  }
+
+  .mockup-agent-task {
+    font-size: 9px;
+    color: var(--gray-1);
+  }
+
+  .mockup-agent-status {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--mint-deep);
+    box-shadow: 0 0 8px var(--mint-deep);
+    animation: pulse 2s infinite;
+  }
+
+  /* === 引擎⑤：客户成功 截图 === */
+  .mockup-success {
+    background: var(--gray-bg);
+    border-radius: 12px;
+    padding: 16px;
+    min-height: 380px;
+  }
+
+  .mockup-health-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .mockup-health {
+    background: white;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .mockup-health-icon {
+    width: 32px; height: 32px;
+    margin: 0 auto 6px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    color: white;
+    font-size: 14px;
+  }
+
+  .mockup-health-icon.red { background: #FF6B6B; }
+  .mockup-health-icon.yellow { background: #FFB84D; }
+  .mockup-health-icon.green { background: var(--mint-deep); }
+
+  .mockup-health-label {
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .mockup-health-count {
+    font-family: var(--font-en);
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .mockup-customers {
+    background: white;
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  .mockup-customer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--gray-3);
+    font-size: 10px;
+  }
+
+  .mockup-customer:last-child { border-bottom: none; }
+
+  .mockup-customer-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .mockup-customer-name {
+    flex: 1;
+    font-weight: 600;
+    font-size: 11px;
+  }
+
+  .mockup-customer-status {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    padding: 2px 8px;
+    border-radius: 100px;
+  }
+
+  .mockup-customer-status.green {
+    background: var(--mint-light);
+    color: var(--mint-deep);
+  }
+
+  .mockup-customer-status.yellow {
+    background: #FFF4E0;
+    color: #B45309;
+  }
+
+  .mockup-customer-status.red {
+    background: #FEE2E2;
+    color: #DC2626;
+  }
+
+  /* ============ 一站式解决方案 ============ */
+  .platform-section {
+    padding: 120px 48px;
+    background: var(--gray-bg);
+  }
+
+  .platform-header {
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto 80px;
+  }
+
+  .platform-header h2 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+  }
+
+  .platform-header p {
+    font-size: 18px;
+    color: var(--gray-1);
+  }
+
+  .platform-grid {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .platform-card {
+    background: white;
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: var(--shadow-card);
+    transition: all 0.3s;
+    border: 1px solid transparent;
+  }
+
+  .platform-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-elevated);
+    border-color: var(--mint-light);
+  }
+
+  .platform-icon {
+    width: 56px; height: 56px;
+    background: var(--mint-light);
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 24px;
+    font-size: 24px;
+    color: var(--mint-deep);
+  }
+
+  .platform-card h3 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
+  }
+
+  .platform-card p {
+    font-size: 14px;
+    color: var(--gray-1);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .platform-features {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .platform-feature {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  .platform-feature::before {
+    content: '';
+    width: 16px; height: 16px;
+    background: var(--mint-light);
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  /* ============ Demo 嵌入区 ============ */
+  .demo-section {
+    padding: 120px 48px;
+    background: var(--gradient-hero);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .demo-header {
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto 60px;
+  }
+
+  .demo-header h2 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+  }
+
+  .demo-header p {
+    font-size: 18px;
+    color: var(--gray-1);
+  }
+
+  .demo-tabs {
+    max-width: 1280px;
+    margin: 0 auto 32px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .demo-tab {
+    padding: 10px 24px;
+    background: white;
+    border: 1px solid var(--gray-3);
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--ink-soft);
+    font-family: inherit;
+  }
+
+  .demo-tab.active {
+    background: var(--ink);
+    color: white;
+    border-color: var(--ink);
+  }
+
+  .demo-tab:not(.active):hover {
+    border-color: var(--mint-deep);
+    color: var(--mint-deep);
+  }
+
+  .demo-frame {
+    max-width: 1280px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 24px;
+    padding: 12px;
+    box-shadow: var(--shadow-elevated);
+    position: relative;
+  }
+
+  .demo-panel { display: none; }
+  .demo-panel.active { display: block; animation: fadeIn 0.4s; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === Demo Panel 1: 总览仪表盘 === */
+  .demo-dash {
+    background: var(--gray-bg);
+    border-radius: 16px;
+    padding: 20px;
+    min-height: 500px;
+  }
+
+  .demo-dash-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .demo-dash-stat {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+  }
+
+  .demo-dash-label {
+    font-family: var(--font-en);
+    font-size: 10px;
+    color: var(--gray-2);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .demo-dash-value {
+    font-family: var(--font-en);
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 4px;
+    line-height: 1;
+  }
+
+  .demo-dash-change {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--mint-deep);
+    font-weight: 600;
+  }
+
+  .demo-dash-engines {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .demo-dash-section-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .demo-engines-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+
+  .demo-engine {
+    background: var(--gray-bg);
+    border-radius: 10px;
+    padding: 12px;
+    position: relative;
+  }
+
+  .demo-engine.live {
+    background: var(--mint-light);
+  }
+
+  .demo-engine.live::before {
+    content: '';
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--mint-deep);
+    box-shadow: 0 0 8px var(--mint-deep);
+    animation: pulse 2s infinite;
+  }
+
+  .demo-engine-num {
+    font-family: var(--font-en);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--gray-1);
+    margin-bottom: 4px;
+  }
+
+  .demo-engine.live .demo-engine-num {
+    color: var(--mint-deep);
+  }
+
+  .demo-engine-name {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .demo-engine-metric {
+    font-family: var(--font-en);
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .demo-engine-metric-label {
+    font-size: 10px;
+    color: var(--gray-1);
+  }
+
+  .demo-workflow {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+  }
+
+  .demo-workflow-canvas {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1fr;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px;
+  }
+
+  .demo-workflow-node {
+    background: var(--gray-bg);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+
+  .demo-workflow-node.active {
+    background: var(--mint-light);
+    box-shadow: 0 0 0 2px var(--mint);
+  }
+
+  .demo-workflow-icon {
+    font-family: var(--font-en);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--mint-deep);
+    margin-bottom: 4px;
+  }
+
+  .demo-workflow-node-name {
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .demo-workflow-arrow {
+    color: var(--gray-2);
+    font-size: 14px;
+  }
+
+  .demo-workflow-arrow.active {
+    color: var(--mint-deep);
+  }
+
+  /* === Demo Panel 2: 精准拓客 === */
+  .demo-leads {
+    background: var(--gray-bg);
+    border-radius: 16px;
+    padding: 20px;
+    min-height: 500px;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 16px;
+  }
+
+  .demo-leads-list {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+  }
+
+  .demo-leads-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .demo-leads-tab {
+    padding: 5px 12px;
+    background: var(--gray-bg);
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .demo-leads-tab.active {
+    background: var(--ink);
+    color: white;
+  }
+
+  .demo-leads-tab .count {
+    font-family: var(--font-mono);
+    margin-left: 4px;
+    opacity: 0.6;
+  }
+
+  .demo-lead {
+    padding: 14px;
+    border: 1px solid var(--gray-3);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .demo-lead:hover {
+    border-color: var(--mint);
+  }
+
+  .demo-lead.selected {
+    background: var(--mint-light);
+    border-color: var(--mint);
+  }
+
+  .demo-lead-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .demo-lead-grade {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  .demo-lead-grade.a { background: var(--accent-yellow); color: var(--ink); }
+  .demo-lead-grade.b { background: var(--accent-blue); color: var(--ink); }
+  .demo-lead-grade.c { background: var(--gray-3); color: var(--gray-1); }
+
+  .demo-lead-name {
+    flex: 1;
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  .demo-lead-score {
+    font-family: var(--font-en);
+    font-weight: 700;
+    color: var(--mint-deep);
+    font-size: 13px;
+  }
+
+  .demo-lead-meta {
+    font-size: 11px;
+    color: var(--gray-1);
+    margin-left: 36px;
+  }
+
+  .demo-lead-pipeline {
+    margin-left: 36px;
+    margin-top: 6px;
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--gray-bg);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--gray-1);
+  }
+
+  .demo-lead-detail {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+  }
+
+  .demo-detail-grade {
+    display: inline-block;
+    padding: 4px 10px;
+    background: var(--accent-yellow);
+    color: var(--ink);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .demo-detail-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .demo-detail-company {
+    font-size: 12px;
+    color: var(--gray-1);
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--gray-3);
+  }
+
+  .demo-detail-section {
+    margin-bottom: 14px;
+  }
+
+  .demo-detail-section-title {
+    font-family: var(--font-en);
+    font-size: 10px;
+    color: var(--gray-2);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .demo-score-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+
+  .demo-score-label {
+    width: 70px;
+    color: var(--gray-1);
+  }
+
+  .demo-score-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--gray-bg);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .demo-score-fill {
+    height: 100%;
+    background: var(--gradient-mint);
+    border-radius: 100px;
+  }
+
+  .demo-score-num {
+    width: 40px;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--mint-deep);
+    font-size: 11px;
+  }
+
+  .demo-signal {
+    background: var(--mint-light);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 4px;
+    font-size: 11px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .demo-signal::before {
+    content: '✓';
+    color: var(--mint-deep);
+    font-weight: 700;
+  }
+
+  .demo-email-draft {
+    background: var(--gray-bg);
+    border-left: 3px solid var(--mint);
+    padding: 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--gray-1);
+  }
+
+  .demo-email-draft strong {
+    color: var(--ink);
+  }
+
+  .demo-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .demo-btn {
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .demo-btn.primary {
+    background: var(--ink);
+    color: white;
+  }
+
+  .demo-btn.primary:hover {
+    background: var(--mint-deep);
+  }
+
+  .demo-btn.secondary {
+    background: var(--gray-bg);
+    color: var(--ink);
+  }
+
+  /* === Demo Panel 3: 品牌曝光 === */
+  .demo-content {
+    background: var(--gray-bg);
+    border-radius: 16px;
+    padding: 20px;
+    min-height: 500px;
+    display: grid;
+    grid-template-columns: 240px 1fr 240px;
+    gap: 14px;
+  }
+
+  .demo-col {
+    background: white;
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .demo-col-title {
+    font-family: var(--font-en);
+    font-size: 10px;
+    color: var(--gray-2);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--gray-3);
+  }
+
+  .demo-topic {
+    padding: 10px;
+    background: var(--gray-bg);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    font-size: 11px;
+  }
+
+  .demo-topic.hot {
+    background: var(--mint-light);
+    border: 1px solid var(--mint);
+  }
+
+  .demo-topic-tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--mint-deep);
+    font-weight: 700;
+  }
+
+  .demo-topic-time {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--gray-2);
+    float: right;
+  }
+
+  .demo-topic-title {
+    font-weight: 600;
+    margin-top: 4px;
+    line-height: 1.4;
+    font-size: 11px;
+  }
+
+  .demo-editor-head {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--gray-3);
+  }
+
+  .demo-typing {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--mint-deep);
+    font-family: var(--font-mono);
+  }
+
+  .demo-typing-dot {
+    width: 5px; height: 5px;
+    background: var(--mint-deep);
+    border-radius: 50%;
+    animation: bounce 1.4s infinite;
+  }
+
+  .demo-typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .demo-typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  .demo-editor-body h3 {
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+
+  .demo-editor-body p {
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    margin-bottom: 10px;
+  }
+
+  .demo-editor-body strong {
+    color: var(--ink);
+  }
+
+  .demo-editor-body .tags {
+    margin-top: 12px;
+    color: #2563EB;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .demo-channel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: var(--gray-bg);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 11px;
+  }
+
+  .demo-channel.selected {
+    background: var(--mint-light);
+  }
+
+  .demo-channel-check {
+    width: 16px; height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--gray-2);
+    flex-shrink: 0;
+  }
+
+  .demo-channel.selected .demo-channel-check {
+    background: var(--mint-deep);
+    border-color: var(--mint-deep);
+    color: white;
+    font-size: 10px;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+  }
+
+  .demo-channel-name {
+    flex: 1;
+    font-weight: 600;
+  }
+
+  .demo-channel-meta {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--gray-2);
+  }
+
+  .demo-publish-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    background: var(--gradient-mint);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* ============ 收益数据 ============ */
+  .outcome-section {
+    padding: 120px 48px;
+    background: white;
+  }
+
+  .outcome-header {
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto 60px;
+  }
+
+  .outcome-header h2 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+  }
+
+  .outcome-grid {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+  }
+
+  .outcome-card {
+    text-align: center;
+    padding: 40px 20px;
+    background: var(--gray-bg);
+    border-radius: 20px;
+    transition: all 0.3s;
+  }
+
+  .outcome-card:hover {
+    background: var(--mint-light);
+    transform: translateY(-4px);
+  }
+
+  .outcome-number {
+    font-family: var(--font-en);
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--mint-deep);
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+
+  .outcome-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .outcome-desc {
+    font-size: 12px;
+    color: var(--gray-1);
+    line-height: 1.5;
+  }
+
+  /* ============ CTA 区 ============ */
+  .cta-section {
+    padding: 120px 48px;
+    background: var(--ink);
+    color: white;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(126, 217, 184, 0.3), transparent 60%);
+    border-radius: 50%;
+  }
+
+  .cta-container {
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cta-section h2 {
+    font-size: 64px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 24px;
+  }
+
+  .cta-section h2 .highlight {
+    color: var(--mint);
+  }
+
+  .cta-section p {
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 48px;
+  }
+
+  .cta-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+  }
+
+  .cta-btn-primary {
+    padding: 18px 36px;
+    background: var(--mint);
+    color: var(--ink);
+    border-radius: 100px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 16px;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.3s;
+  }
+
+  .cta-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(126, 217, 184, 0.4);
+  }
+
+  .cta-btn-secondary {
+    padding: 18px 36px;
+    background: transparent;
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 100px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.3s;
+  }
+
+  .cta-btn-secondary:hover {
+    border-color: white;
+  }
+
+  /* ============ Footer ============ */
+  footer {
+    padding: 60px 48px 40px;
+    background: var(--ink-soft);
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 13px;
+  }
+
+  .footer-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-logo {
+    color: white;
+    font-weight: 700;
+  }
+
+  /* Responsive 简版 */
+  @media (max-width: 1024px) {
+    .hero h1 { font-size: 64px; }
+    .engine-grid, .engine-grid.reverse { grid-template-columns: 1fr; gap: 40px; }
+    .platform-grid { grid-template-columns: 1fr; }
+    .outcome-grid { grid-template-columns: repeat(2, 1fr); }
+    .demo-leads, .demo-content { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-mark">L</div>
+    LND × HKTP
+  </div>
+  <div class="nav-links">
+    <a href="#engines">五大引擎</a>
+    <a href="#platform">平台能力</a>
+    <a href="#demo">实时 Demo</a>
+    <a href="#outcomes">预期收益</a>
+  </div>
+  <a href="#cta" class="nav-cta">预约演示 →</a>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="hero-container">
+    <div class="hero-badge">AI AGENT · 出海拓客平台 · v1.0</div>
+
+    <h1>让 LND 的产品力，<br>转化为<span class="highlight">全球市场的成交速度</span></h1>
+
+    <p class="hero-sub">五大 AI Agent 引擎组成的复利系统,让每一条客户管线 24 小时不停运转。从品牌曝光到客户成功,一站式完成。</p>
+
+    <div class="hero-ctas">
+      <button class="btn-primary" onclick="document.getElementById('demo').scrollIntoView({behavior: 'smooth'})">
+        体验实时 Demo →
+      </button>
+      <button class="btn-secondary" onclick="document.getElementById('engines').scrollIntoView({behavior: 'smooth'})">
+        了解五大引擎
+      </button>
+    </div>
+
+    <!-- 产品截图 -->
+    <div class="hero-screenshot">
+      <div class="browser-bar">
+        <div class="browser-dot red"></div>
+        <div class="browser-dot yellow"></div>
+        <div class="browser-dot green"></div>
+        <div class="browser-url">lnd-agent.com / dashboard / leads</div>
+      </div>
+      <div class="product-shot">
+        <div class="shot-sidebar">
+          <div class="shot-sidebar-title">OPERATIONS</div>
+          <div class="shot-nav-item">
+            <div class="shot-nav-icon"></div>
+            <span>总览仪表盘</span>
+          </div>
+          <div class="shot-nav-item active">
+            <div class="shot-nav-icon"></div>
+            <span>精准拓客</span>
+          </div>
+          <div class="shot-nav-item">
+            <div class="shot-nav-icon"></div>
+            <span>品牌曝光</span>
+          </div>
+          <div class="shot-nav-item">
+            <div class="shot-nav-icon"></div>
+            <span>转化加速</span>
+          </div>
+          <div class="shot-nav-item">
+            <div class="shot-nav-icon"></div>
+            <span>本地化</span>
+          </div>
+          <div class="shot-nav-item">
+            <div class="shot-nav-icon"></div>
+            <span>客户成功</span>
+          </div>
+        </div>
+        <div class="shot-main">
+          <div class="shot-main-title">线索看板</div>
+          <div class="shot-main-sub">31 个 A/B 级线索 · 5 条管线运转中</div>
+          <div class="shot-cards">
+            <div class="shot-card">
+              <div class="shot-card-grade a">A · 92</div>
+              <div class="shot-card-title">沙特 132kV 变电站项目</div>
+              <div class="shot-card-meta">🇸🇦 € 4.2M · 45 天</div>
+            </div>
+            <div class="shot-card">
+              <div class="shot-card-grade a">A · 87</div>
+              <div class="shot-card-title">慕尼黑配电站升级</div>
+              <div class="shot-card-meta">🇩🇪 € 2.8M · 28 天</div>
+            </div>
+            <div class="shot-card">
+              <div class="shot-card-grade b">B · 68</div>
+              <div class="shot-card-title">越南光伏 EPC</div>
+              <div class="shot-card-meta">🇻🇳 € 1.2M · 90 天</div>
+            </div>
+            <div class="shot-card">
+              <div class="shot-card-grade b">B · 62</div>
+              <div class="shot-card-title">荷兰市政故障替换</div>
+              <div class="shot-card-meta">🇳🇱 € 450K · 紧急</div>
+            </div>
+          </div>
+        </div>
+        <div class="shot-right">
+          <div class="shot-right-title">检测到的信号</div>
+          <div class="shot-signal">投资方融资完成</div>
+          <div class="shot-signal">设计院方案公示</div>
+          <div class="shot-signal">EPC 总包确认</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 数据条 ============ -->
+<section class="stats-bar">
+  <div class="stats-container">
+    <div class="stat-block">
+      <div class="stat-number">24/7</div>
+      <div class="stat-desc">AI Agent 不间断运转</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-number">8</div>
+      <div class="stat-desc">渠道同时拓客</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-number">60+</div>
+      <div class="stat-desc">国家市场覆盖</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-number">5</div>
+      <div class="stat-desc">类客户精准锁定</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 引擎①: 品牌曝光 ============ -->
+<section class="engine-section" id="engines">
+  <div class="engine-container">
+    <div class="engine-grid">
+      <div class="engine-text">
+        <span class="section-tag">引擎① · 品牌曝光</span>
+        <h2>自动发帖、互动并持续增长</h2>
+        <p>AI Agent 24/7 监控行业政策、竞品动作和项目动态,自动把 LND 的技术亮点改写成多语种 LinkedIn 内容、技术博客和白皮书,跨平台定时发布,与受众互动,昼夜不停。</p>
+        <div class="engine-features">
+          <div class="engine-feature">
+            <div class="feature-icon">✦</div>
+            <div class="feature-text">
+              <strong>热点雷达 Agent</strong>
+              <span>每日抓取行业动态,生成借势话题清单</span>
+            </div>
+          </div>
+          <div class="engine-feature">
+            <div class="feature-icon">✦</div>
+            <div class="feature-text">
+              <strong>内容生成 Agent</strong>
+              <span>多语种、多平台改写,匹配品牌调性</span>
+            </div>
+          </div>
+          <div class="engine-feature">
+            <div class="feature-icon">✦</div>
+            <div class="feature-text">
+              <strong>多平台分发</strong>
+              <span>LinkedIn / X / 行业垂媒 / EDM 一键同步</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="engine-mockup">
+        <div class="mockup-brand">
+          <div class="mockup-topics">
+            <div class="mockup-section-title">热点雷达 · 今日</div>
+            <div class="mockup-topic active">
+              <div class="mockup-topic-tag">EU POLICY</div>
+              <div class="mockup-topic-title">欧盟储能补贴政策出台</div>
+            </div>
+            <div class="mockup-topic">
+              <div class="mockup-topic-tag">COMPETITOR</div>
+              <div class="mockup-topic-title">西门子发布新干式变压器</div>
+            </div>
+            <div class="mockup-topic">
+              <div class="mockup-topic-tag">PROJECT</div>
+              <div class="mockup-topic-title">沙特 NEOM 启动第三期</div>
+            </div>
+          </div>
+          <div class="mockup-content">
+            <div class="mockup-content-meta">
+              <span class="mockup-pill mint">LinkedIn</span>
+              <span class="mockup-pill purple">English</span>
+              <span class="mockup-pill yellow">话题 #1</span>
+            </div>
+            <div class="mockup-content-title">The €43B Question: Can Europe's Grid Handle Its Own Energy Transition?</div>
+            <div class="mockup-content-body">
+              Yesterday's RePowerEU announcement is more than funding — it's a stress test for every transformer across the continent.<br><br>
+              At LND Energy, our <strong>MegaCube™</strong> prefabricated substations install in <strong>72 hours</strong>, vs 6-8 weeks for traditional builds...
+            </div>
+            <div class="mockup-stats">
+              <div class="mockup-stat">
+                <div class="mockup-stat-num">8.2K</div>
+                <div class="mockup-stat-label">曝光</div>
+              </div>
+              <div class="mockup-stat">
+                <div class="mockup-stat-num">9.4</div>
+                <div class="mockup-stat-label">热度</div>
+              </div>
+              <div class="mockup-stat">
+                <div class="mockup-stat-num">3.2s</div>
+                <div class="mockup-stat-label">生成</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 引擎②: 精准拓客 ============ -->
+<section class="engine-section" style="background: var(--gray-bg);">
+  <div class="engine-container">
+    <div class="engine-grid reverse">
+      <div class="engine-mockup">
+        <div class="mockup-leads">
+          <div class="mockup-pipelines">
+            <div class="mockup-pipeline">
+              <div class="mockup-pipeline-num">①</div>
+              <div class="mockup-pipeline-name">ABM</div>
+            </div>
+            <div class="mockup-pipeline">
+              <div class="mockup-pipeline-num">②</div>
+              <div class="mockup-pipeline-name">区域</div>
+            </div>
+            <div class="mockup-pipeline">
+              <div class="mockup-pipeline-num">③</div>
+              <div class="mockup-pipeline-name">项目</div>
+            </div>
+            <div class="mockup-pipeline">
+              <div class="mockup-pipeline-num">④</div>
+              <div class="mockup-pipeline-name">渠道</div>
+            </div>
+            <div class="mockup-pipeline">
+              <div class="mockup-pipeline-num">⑤</div>
+              <div class="mockup-pipeline-name">代理</div>
+            </div>
+          </div>
+          <div class="mockup-leads-list">
+            <div class="mockup-lead">
+              <div class="mockup-lead-grade a">A</div>
+              <div class="mockup-lead-info">
+                <div class="mockup-lead-title">沙特 132kV 变电站项目</div>
+                <div class="mockup-lead-meta">🇸🇦 € 4.2M · 45 天</div>
+              </div>
+              <div class="mockup-lead-score">92</div>
+            </div>
+            <div class="mockup-lead">
+              <div class="mockup-lead-grade a">A</div>
+              <div class="mockup-lead-info">
+                <div class="mockup-lead-title">慕尼黑配电站升级</div>
+                <div class="mockup-lead-meta">🇩🇪 € 2.8M · 28 天</div>
+              </div>
+              <div class="mockup-lead-score">87</div>
+            </div>
+            <div class="mockup-lead">
+              <div class="mockup-lead-grade a">A</div>
+              <div class="mockup-lead-info">
+                <div class="mockup-lead-title">阿联酋储能EPC</div>
+                <div class="mockup-lead-meta">🇦🇪 € 6.5M · 60 天</div>
+              </div>
+              <div class="mockup-lead-score">85</div>
+            </div>
+            <div class="mockup-lead">
+              <div class="mockup-lead-grade b">B</div>
+              <div class="mockup-lead-info">
+                <div class="mockup-lead-title">荷兰市政故障替换</div>
+                <div class="mockup-lead-meta">🇳🇱 € 450K · 紧急</div>
+              </div>
+              <div class="mockup-lead-score">62</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="engine-text">
+        <span class="section-tag">引擎② · 精准拓客</span>
+        <h2>不同客户群,不同 Agent 工作流</h2>
+        <p>电网、市政、新能源、中小客户、代理商——五类客户的采购逻辑天差地别。我们为每一类客户设计专属 Agent 管线,自动监控信号、评分线索、生成个性化外联邮件。</p>
+        <div class="engine-features">
+          <div class="engine-feature">
+            <div class="feature-icon">①</div>
+            <div class="feature-text">
+              <strong>电网公司 ABM 管线</strong>
+              <span>锁定欧洲主要电网,关系图谱 + 高管动态追踪</span>
+            </div>
+          </div>
+          <div class="engine-feature">
+            <div class="feature-icon">②</div>
+            <div class="feature-text">
+              <strong>区域监控管线</strong>
+              <span>市政故障公告 48 小时内首封触达</span>
+            </div>
+          </div>
+          <div class="engine-feature">
+            <div class="feature-icon">③</div>
+            <div class="feature-text">
+              <strong>项目链路追踪</strong>
+              <span>投资方 + 设计院 + EPC 三方信号融合</span>
+            </div>
+          </div>
+          <div class="engine-feature">
+            <div class="feature-icon">④</div>
+            <div class="feature-text">
+              <strong>渠道渗透管线</strong>
+              <span>电力公司供应商名录入围,杠杆撬动长尾</span>
+            </div>
+          </div>
+          <div class="engine-feature">
+            <div class="feature-icon">⑤</div>
+            <div class="feature-text">
+              <strong>代理商共生管线</strong>
+              <span>发现 + 招募 + 赋能,代理商变成放大器</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 引擎③: 转化加速 ============ -->
+<section class="engine-section">
+  <div class="engine-container">
+    <div class="engine-grid">
+      <div class="engine-text">
+        <span class="section-tag">引擎③ · 转化加速</span>
+        <h2>询盘到报价,从 5 天到 4 小时</h2>
+        <p>客户发来的询盘格式千奇百怪。Agent 自动解析需求,并行调用产品库和合规库,生成多语种报价单,销售工程师审核后一键发出。从询盘到合同,签约周期缩短 60 天。</p>
+        <div class="engine-features">
+          <div class="engine-feature">
+            <div class="feature-icon">✦</div>
+            <div class="feature-text">
+              <strong>询盘解析 Agent</strong>
+              <span>自动提取容量、电压、交期等关键字段</span>
+            </div>
+          </div>
+          <div class="engine-feature">
+            <div class="feature-icon">✦</div>
+            <div class="feature-text">
+              <strong>多 Agent 并行报价</strong>
+              <span>报价 + 合规同时跑,调用 PLM/SAP 数据</span>
+            </div>
+          </div>
+          <div class="engine-feature">
+            <div class="feature-icon">✦</div>
+            <div class="feature-text">
+              <strong>多语种报价单</strong>
+              <span>英 / 德 / 阿 / 法等多语种自动生成 PDF</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="engine-mockup">
+        <div class="mockup-conv">
+          <div class="mockup-flow">
+            <div class="mockup-flow-node">
+              <div class="mockup-flow-node-title">客户询盘</div>
+              <div style="color: var(--gray-1);">邮件</div>
+            </div>
+            <div class="mockup-flow-arrow">→</div>
+            <div class="mockup-flow-node active">
+              <div class="mockup-flow-node-title">解析 Agent</div>
+              <div style="color: var(--mint-deep);">提取字段</div>
+            </div>
+            <div class="mockup-flow-arrow">→</div>
+            <div class="mockup-flow-node">
+              <div class="mockup-flow-node-title">报价单</div>
+              <div style="color: var(--gray-1);">PDF</div>
+            </div>
+          </div>
+          <div class="mockup-quote-card">
+            <div class="mockup-quote-title">报价单 · QT-2026-0428</div>
+            <div class="mockup-quote-row">
+              <span class="mockup-quote-label">产品类型</span>
+              <span class="mockup-quote-value">干式变压器</span>
+            </div>
+            <div class="mockup-quote-row">
+              <span class="mockup-quote-label">容量</span>
+              <span class="mockup-quote-value">2000 kVA</span>
+            </div>
+            <div class="mockup-quote-row">
+              <span class="mockup-quote-label">电压</span>
+              <span class="mockup-quote-value">10kV / 0.4kV</span>
+            </div>
+            <div class="mockup-quote-row">
+              <span class="mockup-quote-label">认证</span>
+              <span class="mockup-quote-value">CE · VDE · TÜV</span>
+            </div>
+            <div class="mockup-quote-row">
+              <span class="mockup-quote-label">交期</span>
+              <span class="mockup-quote-value">12 周</span>
+            </div>
+            <div class="mockup-quote-footer">
+              <span style="color: var(--gray-1);">生成耗时</span>
+              <span class="mockup-quote-time">3 小时 47 分</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 引擎④: 本地化 ============ -->
+<section class="engine-section" style="background: var(--gray-bg);">
+  <div class="engine-container">
+    <div class="engine-grid reverse">
+      <div class="engine-mockup">
+        <div class="mockup-local">
+          <div class="mockup-countries">
+            <div class="mockup-country">
+              <div class="mockup-country-flag">🇸🇦</div>
+              <div class="mockup-country-name">沙特</div>
+              <div class="mockup-country-status">● ONLINE</div>
+            </div>
+            <div class="mockup-country">
+              <div class="mockup-country-flag">🇦🇪</div>
+              <div class="mockup-country-name">阿联酋</div>
+              <div class="mockup-country-status">● ONLINE</div>
+            </div>
+            <div class="mockup-country">
+              <div class="mockup-country-flag">🇻🇳</div>
+              <div class="mockup-country-name">越南</div>
+              <div class="mockup-country-status">● ONLINE</div>
+            </div>
+            <div class="mockup-country">
+              <div class="mockup-country-flag">🇧🇷</div>
+              <div class="mockup-country-name">巴西</div>
+              <div class="mockup-country-status">● ONLINE</div>
+            </div>
+          </div>
+          <div class="mockup-agents">
+            <div class="mockup-agent">
+              <div class="mockup-agent-avatar">A</div>
+              <div class="mockup-agent-info">
+                <div class="mockup-agent-name">Aisha · 阿语客户经理</div>
+                <div class="mockup-agent-task">正在跟进 Mohammed Al-Rashid 询盘</div>
+              </div>
+              <div class="mockup-agent-status"></div>
+            </div>
+            <div class="mockup-agent">
+              <div class="mockup-agent-avatar">L</div>
+              <div class="mockup-agent-info">
+                <div class="mockup-agent-name">Linh · 越语客户经理</div>
+                <div class="mockup-agent-task">已生成越南光伏项目报价</div>
+              </div>
+              <div class="mockup-agent-status"></div>
+            </div>
+            <div class="mockup-agent">
+              <div class="mockup-agent-avatar">C</div>
+              <div class="mockup-agent-info">
+                <div class="mockup-agent-name">Carlos · 葡语客户经理</div>
+                <div class="mockup-agent-task">巴西市场竞品监控更新中</div>
+              </div>
+              <div class="mockup-agent-status"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="engine-text">
+        <span class="section-tag">引擎④ · 本地化落地</span>
+        <h2>每个国家,配一支虚拟本地团队</h2>
+        <p>不增加海外编制,在 5 到 10 个国家 24 小时在线。虚拟客户经理 Agent 懂当地语言、文化、节日、采购习惯和货币,像本地公司一样和客户对话。</p>
+        <div class="engine-features">
+          <div class="engine-feature">
+            <div class="feature-icon">🌐</div>
+            <div class="feature-text">
+              <strong>虚拟客户经理</strong>
+              <span>阿语 / 葡语 / 西语 / 印尼语 / 越南语 / 法语</span>
+            </div>
+          </div>
+          <div class="engine-feature">
+            <div class="feature-icon">👁</div>
+            <div class="feature-text">
+              <strong>本地竞品监控</strong>
+              <span>西门子 / ABB / TBEA 中标、涨价动态实时跟踪</span>
+            </div>
+          </div>
+          <div class="engine-feature">
+            <div class="feature-icon">⚖</div>
+            <div class="feature-text">
+              <strong>合规更新 Agent</strong>
+              <span>目标国电力标准变化预警,自动更新报价模板</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 引擎⑤: 客户成功 ============ -->
+<section class="engine-section">
+  <div class="engine-container">
+    <div class="engine-grid">
+      <div class="engine-text">
+        <span class="section-tag">引擎⑤ · 客户成功</span>
+        <h2>让老客户,变成 LND 的销售员</h2>
+        <p>B2B 行业最好的新客户,来自老客户的推荐。客户健康度 Agent 综合售后工单、设备数据、邮件情绪,把客户分成红黄绿三色——风险预警、取证言、挖扩单,自动闭环。</p>
+        <div class="engine-features">
+          <div class="engine-feature">
+            <div class="feature-icon">●</div>
+            <div class="feature-text">
+              <strong>红色 · 风险预警</strong>
+              <span>识别流失风险,触发挽留 SOP</span>
+            </div>
+          </div>
+          <div class="engine-feature">
+            <div class="feature-icon">●</div>
+            <div class="feature-text">
+              <strong>黄色 · NPS 取证</strong>
+              <span>体验高峰期主动索取证言授权</span>
+            </div>
+          </div>
+          <div class="engine-feature">
+            <div class="feature-icon">●</div>
+            <div class="feature-text">
+              <strong>绿色 · 续单挖掘</strong>
+              <span>识别新项目机会,自动推送给销售</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="engine-mockup">
+        <div class="mockup-success">
+          <div class="mockup-health-grid">
+            <div class="mockup-health">
+              <div class="mockup-health-icon red">!</div>
+              <div class="mockup-health-label">风险</div>
+              <div class="mockup-health-count" style="color: #FF6B6B;">3</div>
+            </div>
+            <div class="mockup-health">
+              <div class="mockup-health-icon yellow">★</div>
+              <div class="mockup-health-label">取证</div>
+              <div class="mockup-health-count" style="color: #FFB84D;">12</div>
+            </div>
+            <div class="mockup-health">
+              <div class="mockup-health-icon green">↑</div>
+              <div class="mockup-health-label">扩单</div>
+              <div class="mockup-health-count" style="color: var(--mint-deep);">8</div>
+            </div>
+          </div>
+          <div class="mockup-customers">
+            <div class="mockup-customer">
+              <div class="mockup-customer-dot" style="background: #FF6B6B;"></div>
+              <div class="mockup-customer-name">RWE Deutschland</div>
+              <div class="mockup-customer-status red">付款逾期 14 天</div>
+            </div>
+            <div class="mockup-customer">
+              <div class="mockup-customer-dot" style="background: #FFB84D;"></div>
+              <div class="mockup-customer-name">Vattenfall AB</div>
+              <div class="mockup-customer-status yellow">NPS 评分 9 分</div>
+            </div>
+            <div class="mockup-customer">
+              <div class="mockup-customer-dot" style="background: var(--mint-deep);"></div>
+              <div class="mockup-customer-name">EnBW Energie</div>
+              <div class="mockup-customer-status green">新项目立项</div>
+            </div>
+            <div class="mockup-customer">
+              <div class="mockup-customer-dot" style="background: var(--mint-deep);"></div>
+              <div class="mockup-customer-name">Iberdrola España</div>
+              <div class="mockup-customer-status green">续单机会</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 一站式解决方案 ============ -->
+<section class="platform-section" id="platform">
+  <div class="platform-header">
+    <span class="section-tag">平台能力</span>
+    <h2>一站式解决方案</h2>
+    <p>不仅仅是 Agent 工作流。我们把您出海所需的一切汇聚在一起,让您在一个地方更高效地工作。</p>
+  </div>
+
+  <div class="platform-grid">
+    <div class="platform-card">
+      <div class="platform-icon">🤖</div>
+      <h3>Agent 中心</h3>
+      <p>创建和管理拥有自定义角色、指令和能力集的 AI 智能体。根据需要为每个 Agent 切换 Claude、GPT 或 DeepSeek 模型。</p>
+      <div class="platform-features">
+        <div class="platform-feature">5 大业务 Agent 开箱即用</div>
+        <div class="platform-feature">自定义 Agent 角色与指令</div>
+        <div class="platform-feature">多模型自由切换</div>
+      </div>
+    </div>
+
+    <div class="platform-card">
+      <div class="platform-icon">⚙</div>
+      <h3>技能库</h3>
+      <p>为您的 Agent 添加新能力以应对不同任务。使用内置技能、从技能库安装,或创建您自己的技能模块。</p>
+      <div class="platform-features">
+        <div class="platform-feature">邮件 / Word / PDF / Excel 处理</div>
+        <div class="platform-feature">网页抓取 / 数据分析</div>
+        <div class="platform-feature">自定义技能开发支持</div>
+      </div>
+    </div>
+
+    <div class="platform-card">
+      <div class="platform-icon">🔌</div>
+      <h3>连接器</h3>
+      <p>连接 SAP、PLM、CRM、LinkedIn、Gmail、WhatsApp 等系统。Agent 可以使用您的应用来读取数据、发送消息并为您完成任务。</p>
+      <div class="platform-features">
+        <div class="platform-feature">SAP / MES / PLM / WMS 对接</div>
+        <div class="platform-feature">LinkedIn / Gmail / WhatsApp</div>
+        <div class="platform-feature">招标平台 / 行业数据库</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Demo 嵌入 ============ -->
+<section class="demo-section" id="demo">
+  <div class="demo-header">
+    <span class="section-tag">实时 Demo</span>
+    <h2>亲手试试,五大引擎怎么运转</h2>
+    <p>无需注册,直接在浏览器里体验 LND × HKTP 的真实操作界面。</p>
+  </div>
+
+  <div class="demo-tabs">
+    <button class="demo-tab active" onclick="switchDemo(this, 'dash')">总览仪表盘</button>
+    <button class="demo-tab" onclick="switchDemo(this, 'leads')">精准拓客 · 引擎②</button>
+    <button class="demo-tab" onclick="switchDemo(this, 'content')">品牌曝光 · 引擎①</button>
+  </div>
+
+  <div class="demo-frame">
+    <div class="browser-bar">
+      <div class="browser-dot red"></div>
+      <div class="browser-dot yellow"></div>
+      <div class="browser-dot green"></div>
+      <div class="browser-url">lnd-agent.com / live-demo</div>
+    </div>
+
+    <!-- Demo Panel 1: 总览 -->
+    <div class="demo-panel active" id="demo-dash">
+      <div class="demo-dash">
+        <div class="demo-dash-stats">
+          <div class="demo-dash-stat">
+            <div class="demo-dash-label">本月监控项目</div>
+            <div class="demo-dash-value" id="d-projects">238</div>
+            <div class="demo-dash-change">↑ 18% vs last month</div>
+          </div>
+          <div class="demo-dash-stat">
+            <div class="demo-dash-label">A 级线索</div>
+            <div class="demo-dash-value" id="d-leads">31</div>
+            <div class="demo-dash-change">↑ 24% · 7 待跟进</div>
+          </div>
+          <div class="demo-dash-stat">
+            <div class="demo-dash-label">LinkedIn 曝光</div>
+            <div class="demo-dash-value">12.4K</div>
+            <div class="demo-dash-change">↑ 312% vs baseline</div>
+          </div>
+          <div class="demo-dash-stat">
+            <div class="demo-dash-label">外联回复率</div>
+            <div class="demo-dash-value">18%</div>
+            <div class="demo-dash-change">↑ 行业平均 3%</div>
+          </div>
+        </div>
+
+        <div class="demo-dash-engines">
+          <div class="demo-dash-section-title">
+            引擎运转状态
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--mint-deep); font-weight: 600;">● 2 OF 5 ENGINES LIVE</span>
+          </div>
+          <div class="demo-engines-grid">
+            <div class="demo-engine live">
+              <div class="demo-engine-num">ENGINE 01</div>
+              <div class="demo-engine-name">品牌曝光</div>
+              <div class="demo-engine-metric">24</div>
+              <div class="demo-engine-metric-label">本周已发布</div>
+            </div>
+            <div class="demo-engine live">
+              <div class="demo-engine-num">ENGINE 02</div>
+              <div class="demo-engine-name">精准拓客</div>
+              <div class="demo-engine-metric">31</div>
+              <div class="demo-engine-metric-label">A 级线索</div>
+            </div>
+            <div class="demo-engine">
+              <div class="demo-engine-num">ENGINE 03</div>
+              <div class="demo-engine-name">转化加速</div>
+              <div class="demo-engine-metric" style="color: var(--gray-2);">—</div>
+              <div class="demo-engine-metric-label">下阶段上线</div>
+            </div>
+            <div class="demo-engine">
+              <div class="demo-engine-num">ENGINE 04</div>
+              <div class="demo-engine-name">本地化</div>
+              <div class="demo-engine-metric" style="color: var(--gray-2);">—</div>
+              <div class="demo-engine-metric-label">下阶段上线</div>
+            </div>
+            <div class="demo-engine">
+              <div class="demo-engine-num">ENGINE 05</div>
+              <div class="demo-engine-name">客户成功</div>
+              <div class="demo-engine-metric" style="color: var(--gray-2);">—</div>
+              <div class="demo-engine-metric-label">下阶段上线</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-workflow">
+          <div class="demo-dash-section-title">
+            Agent 工作流
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--mint-deep);">● 数据流动中</span>
+          </div>
+          <div class="demo-workflow-canvas">
+            <div class="demo-workflow-node" id="wf-1">
+              <div class="demo-workflow-icon">①</div>
+              <div class="demo-workflow-node-name">信号采集</div>
+            </div>
+            <div class="demo-workflow-arrow" id="wa-1">→</div>
+            <div class="demo-workflow-node" id="wf-2">
+              <div class="demo-workflow-icon">②</div>
+              <div class="demo-workflow-node-name">AI 解析</div>
+            </div>
+            <div class="demo-workflow-arrow" id="wa-2">→</div>
+            <div class="demo-workflow-node" id="wf-3">
+              <div class="demo-workflow-icon">③</div>
+              <div class="demo-workflow-node-name">优先级评分</div>
+            </div>
+            <div class="demo-workflow-arrow" id="wa-3">→</div>
+            <div class="demo-workflow-node" id="wf-4">
+              <div class="demo-workflow-icon">④</div>
+              <div class="demo-workflow-node-name">内容/外联</div>
+            </div>
+            <div class="demo-workflow-arrow" id="wa-4">→</div>
+            <div class="demo-workflow-node" id="wf-5">
+              <div class="demo-workflow-icon">⑤</div>
+              <div class="demo-workflow-node-name">人工审核</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Demo Panel 2: 精准拓客 -->
+    <div class="demo-panel" id="demo-leads-panel">
+      <div class="demo-leads">
+        <div class="demo-leads-list">
+          <div class="demo-leads-tabs">
+            <div class="demo-leads-tab active">全部 <span class="count">31</span></div>
+            <div class="demo-leads-tab">A 级 <span class="count">7</span></div>
+            <div class="demo-leads-tab">B 级 <span class="count">14</span></div>
+            <div class="demo-leads-tab">C 级 <span class="count">10</span></div>
+          </div>
+
+          <div class="demo-lead selected">
+            <div class="demo-lead-row">
+              <div class="demo-lead-grade a">A</div>
+              <div class="demo-lead-name">沙特 132kV 变电站项目</div>
+              <div class="demo-lead-score">92</div>
+            </div>
+            <div class="demo-lead-meta">🇸🇦 沙特 · NEOM 区域 · € 4.2M · 招标截止 45 天</div>
+            <div class="demo-lead-pipeline">PIPELINE 03 · 项目链路追踪</div>
+          </div>
+
+          <div class="demo-lead">
+            <div class="demo-lead-row">
+              <div class="demo-lead-grade a">A</div>
+              <div class="demo-lead-name">慕尼黑配电站升级招标</div>
+              <div class="demo-lead-score">87</div>
+            </div>
+            <div class="demo-lead-meta">🇩🇪 德国 · 巴伐利亚 · € 2.8M · 28 天</div>
+            <div class="demo-lead-pipeline">PIPELINE 02 · 区域监控</div>
+          </div>
+
+          <div class="demo-lead">
+            <div class="demo-lead-row">
+              <div class="demo-lead-grade a">A</div>
+              <div class="demo-lead-name">阿联酋储能EPC项目</div>
+              <div class="demo-lead-score">85</div>
+            </div>
+            <div class="demo-lead-meta">🇦🇪 阿联酋 · 阿布扎比 · € 6.5M · 60 天</div>
+            <div class="demo-lead-pipeline">PIPELINE 03 · 项目链路追踪</div>
+          </div>
+
+          <div class="demo-lead">
+            <div class="demo-lead-row">
+              <div class="demo-lead-grade b">B</div>
+              <div class="demo-lead-name">越南光伏电站变压器</div>
+              <div class="demo-lead-score">68</div>
+            </div>
+            <div class="demo-lead-meta">🇻🇳 越南 · 平阳 · € 1.2M · 90 天</div>
+            <div class="demo-lead-pipeline">PIPELINE 03 · 项目链路追踪</div>
+          </div>
+
+          <div class="demo-lead">
+            <div class="demo-lead-row">
+              <div class="demo-lead-grade b">B</div>
+              <div class="demo-lead-name">荷兰市政故障替换</div>
+              <div class="demo-lead-score">62</div>
+            </div>
+            <div class="demo-lead-meta">🇳🇱 荷兰 · 鹿特丹 · € 450K · 紧急</div>
+            <div class="demo-lead-pipeline">PIPELINE 02 · 区域监控</div>
+          </div>
+        </div>
+
+        <div class="demo-lead-detail">
+          <div class="demo-detail-grade">A 级线索 · 92 分</div>
+          <div class="demo-detail-title">沙特 132kV 变电站项目</div>
+          <div class="demo-detail-company">NEOM Development · Mohammed Al-Rashid · 采购总监</div>
+
+          <div class="demo-detail-section">
+            <div class="demo-detail-section-title">优先级拆解</div>
+            <div class="demo-score-row">
+              <div class="demo-score-label">客单价</div>
+              <div class="demo-score-bar"><div class="demo-score-fill" style="width: 95%"></div></div>
+              <div class="demo-score-num">38/40</div>
+            </div>
+            <div class="demo-score-row">
+              <div class="demo-score-label">成交概率</div>
+              <div class="demo-score-bar"><div class="demo-score-fill" style="width: 83%"></div></div>
+              <div class="demo-score-num">25/30</div>
+            </div>
+            <div class="demo-score-row">
+              <div class="demo-score-label">时机窗口</div>
+              <div class="demo-score-bar"><div class="demo-score-fill" style="width: 96%"></div></div>
+              <div class="demo-score-num">29/30</div>
+            </div>
+          </div>
+
+          <div class="demo-detail-section">
+            <div class="demo-detail-section-title">检测到的信号</div>
+            <div class="demo-signal">投资方融资完成 €120M</div>
+            <div class="demo-signal">设计院方案公示</div>
+            <div class="demo-signal">EPC 总包确认</div>
+          </div>
+
+          <div class="demo-detail-section">
+            <div class="demo-detail-section-title">AI 已生成外联草稿</div>
+            <div class="demo-email-draft">
+              <strong>Dear Mohammed,</strong><br><br>
+              Congratulations on the NEOM substation announcement. We've delivered a similar 132kV project in Riyadh with TÜV certification — happy to share the case study...
+            </div>
+          </div>
+
+          <div class="demo-actions">
+            <button class="demo-btn primary">发送外联</button>
+            <button class="demo-btn secondary">分配销售</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Demo Panel 3: 品牌曝光 -->
+    <div class="demo-panel" id="demo-content-panel">
+      <div class="demo-content">
+        <div class="demo-col">
+          <div class="demo-col-title">⟳ 热点雷达 · 今日</div>
+          <div class="demo-topic hot">
+            <div class="demo-topic-tag">EU POLICY</div>
+            <div class="demo-topic-time">10 min ago</div>
+            <div class="demo-topic-title">欧盟储能补贴政策出台</div>
+          </div>
+          <div class="demo-topic">
+            <div class="demo-topic-tag">COMPETITOR</div>
+            <div class="demo-topic-time">2 hr ago</div>
+            <div class="demo-topic-title">西门子发布新干式变压器</div>
+          </div>
+          <div class="demo-topic">
+            <div class="demo-topic-tag">PROJECT</div>
+            <div class="demo-topic-time">4 hr ago</div>
+            <div class="demo-topic-title">沙特 NEOM 启动第三期</div>
+          </div>
+          <div class="demo-topic">
+            <div class="demo-topic-tag">CASE</div>
+            <div class="demo-topic-time">1 day ago</div>
+            <div class="demo-topic-title">LND 巴伐利亚项目验收</div>
+          </div>
+        </div>
+
+        <div class="demo-col">
+          <div class="demo-editor-head">
+            <span class="mockup-pill mint">LinkedIn Post</span>
+            <span class="mockup-pill purple">English</span>
+            <span class="mockup-pill yellow">话题 #1</span>
+            <div class="demo-typing">
+              <div class="demo-typing-dot"></div>
+              <div class="demo-typing-dot"></div>
+              <div class="demo-typing-dot"></div>
+              <span>generating...</span>
+            </div>
+          </div>
+          <div class="demo-editor-body">
+            <h3>The €43B Question: Can Europe's Grid Handle Its Own Energy Transition?</h3>
+            <p>Yesterday's RePowerEU storage subsidy announcement is more than just a funding update — it's a stress test for every transformer and substation across the continent.</p>
+            <p>Here's what we're seeing on the ground:</p>
+            <p>→ Distribution networks designed for 1990s loads now handle <strong>3-5× variable inputs</strong> from solar and wind<br>
+            → Grid operators are replacing transformers at <strong>2.4× historical rates</strong><br>
+            → Dry-type and cast-resin solutions are gaining ground</p>
+            <p>At LND Energy, our <strong>MegaCube™</strong> prefabricated substations have been deployed in 14 European projects this year alone — typical install time: <strong>72 hours</strong>, vs 6-8 weeks for traditional builds.</p>
+            <p class="tags">#EnergyTransition #PowerGrid #Transformers #RePowerEU #LNDEnergy</p>
+          </div>
+        </div>
+
+        <div class="demo-col">
+          <div class="demo-col-title">→ 多平台分发</div>
+          <div class="demo-channel selected">
+            <div class="demo-channel-check">✓</div>
+            <div>
+              <div class="demo-channel-name">LinkedIn 主页</div>
+              <div class="demo-channel-meta">EN · 12.4K followers</div>
+            </div>
+          </div>
+          <div class="demo-channel selected">
+            <div class="demo-channel-check">✓</div>
+            <div>
+              <div class="demo-channel-name">CEO 个人账号</div>
+              <div class="demo-channel-meta">EN · 8.2K followers</div>
+            </div>
+          </div>
+          <div class="demo-channel selected">
+            <div class="demo-channel-check">✓</div>
+            <div>
+              <div class="demo-channel-name">X / Twitter</div>
+              <div class="demo-channel-meta">EN · 短版</div>
+            </div>
+          </div>
+          <div class="demo-channel">
+            <div class="demo-channel-check"></div>
+            <div>
+              <div class="demo-channel-name">PV Magazine</div>
+              <div class="demo-channel-meta">扩写长文</div>
+            </div>
+          </div>
+          <div class="demo-channel">
+            <div class="demo-channel-check"></div>
+            <div>
+              <div class="demo-channel-name">EDM · 老客户</div>
+              <div class="demo-channel-meta">2,840 联系人</div>
+            </div>
+          </div>
+
+          <button class="demo-publish-btn">一键发布 · 3 个渠道</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 收益数据 ============ -->
+<section class="outcome-section" id="outcomes">
+  <div class="outcome-header">
+    <span class="section-tag">预期收益</span>
+    <h2>18 个月,飞轮完整闭环</h2>
+  </div>
+
+  <div class="outcome-grid">
+    <div class="outcome-card">
+      <div class="outcome-number">3-5×</div>
+      <div class="outcome-title">全球品牌曝光</div>
+      <div class="outcome-desc">多语种内容 24/7 输出,LinkedIn 触达倍增</div>
+    </div>
+    <div class="outcome-card">
+      <div class="outcome-number">3×</div>
+      <div class="outcome-title">主动获客线索</div>
+      <div class="outcome-desc">五条管线并行,月均 50+ 高潜项目</div>
+    </div>
+    <div class="outcome-card">
+      <div class="outcome-number">-60<span style="font-size: 24px;">天</span></div>
+      <div class="outcome-title">销售周期</div>
+      <div class="outcome-desc">询盘到报价 2-5 天 → 4 小时</div>
+    </div>
+    <div class="outcome-card">
+      <div class="outcome-number">+2-3</div>
+      <div class="outcome-title">新市场开拓</div>
+      <div class="outcome-desc">中东 / 东南亚 / 拉美,不增编制</div>
+    </div>
+    <div class="outcome-card">
+      <div class="outcome-number">2×</div>
+      <div class="outcome-title">老客复购率</div>
+      <div class="outcome-desc">20% → 40%,案例自动反哺品牌</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta-section" id="cta">
+  <div class="cta-container">
+    <h2>让 LND 的产品,<br><span class="highlight">被全球客户看见</span></h2>
+    <p>造好产品需要 20 年的德国精工,建立全球品牌只需要 18 个月的 AI 飞轮。</p>
+    <div class="cta-buttons">
+      <button class="cta-btn-primary">预约 30 分钟演示 →</button>
+      <button class="cta-btn-secondary">下载完整方案 PDF</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Footer ============ -->
+<footer>
+  <div class="footer-container">
+    <div class="footer-logo">LND × Hong Kong Tech Partner · 2026</div>
+    <div>contact@hk-partner.example · Hong Kong SAR</div>
+  </div>
+</footer>
+
+<script>
+// Demo 切换
+function switchDemo(btn, panel) {
+  document.querySelectorAll('.demo-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.demo-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  const target = panel === 'dash' ? 'demo-dash' : panel === 'leads' ? 'demo-leads-panel' : 'demo-content-panel';
+  document.getElementById(target).classList.add('active');
+}
+
+// 数据动态变化
+let p = 238, l = 31;
+setInterval(() => {
+  if (Math.random() > 0.5) {
+    p++;
+    const el = document.getElementById('d-projects');
+    if (el) el.textContent = p;
+  }
+  if (Math.random() > 0.8) {
+    l++;
+    const el = document.getElementById('d-leads');
+    if (el) el.textContent = l;
+  }
+}, 3000);
+
+// 工作流动画
+let step = 0;
+const wfNodes = ['wf-1', 'wf-2', 'wf-3', 'wf-4', 'wf-5'];
+const waArrows = ['wa-1', 'wa-2', 'wa-3', 'wa-4'];
+
+setInterval(() => {
+  wfNodes.forEach(id => document.getElementById(id)?.classList.remove('active'));
+  waArrows.forEach(id => document.getElementById(id)?.classList.remove('active'));
+  document.getElementById(wfNodes[step])?.classList.add('active');
+  if (step > 0) {
+    document.getElementById(waArrows[step - 1])?.classList.add('active');
+  }
+  step = (step + 1) % wfNodes.length;
+}, 1500);
+</script>
+
+</body>
+</html>
